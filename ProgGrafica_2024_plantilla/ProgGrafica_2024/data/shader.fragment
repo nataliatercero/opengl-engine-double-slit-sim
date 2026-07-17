@@ -1,0 +1,62 @@
+#version 330
+
+uniform sampler2D colorTexture;
+
+struct Luz {
+    vec4 pos;
+    vec4 color;
+    float Ia, Id, Is;
+    bool activa;
+};
+
+struct Material {
+    float ka, kd, ks;
+    bool usaTextura;
+    vec4 color;
+    int shiny;
+    float alpha;
+};
+
+struct Camara {
+    vec4 posicion;
+};
+
+uniform Luz      luz;
+uniform Material material;
+uniform Camara   camara;
+
+in vec4 fColor;
+in vec4 fPos;
+in vec4 fNormal;
+in vec4 fTextureCoords;
+
+void main() {
+    // Color base: textura o color del material, modulado por el color de vertice
+    vec4 colorDefinitivo = material.color * fColor;
+    if (material.usaTextura)
+        colorDefinitivo = texture(colorTexture, fTextureCoords.xy) * fColor;
+
+    float ambiental      = 0.0;
+    float difusa         = 0.0;
+    float especular      = 0.0;
+    float iluminacionTotal = 1.0;
+
+    if (luz.activa) {
+        ambiental = luz.Ia * material.ka;
+
+        // Vector de luz (del fragmento hacia la luz)
+        vec4 L = normalize(luz.pos - fPos);
+        vec4 N = normalize(fNormal);
+        difusa = luz.Id * material.kd * max(dot(L, N), 0.0);
+
+        // Especular (modelo Phong)
+        vec4 R = normalize(reflect(L, N));
+        vec4 V = normalize(fPos - camara.posicion);
+        especular = luz.Is * material.ks * pow(max(dot(R, V), 0.0), float(material.shiny));
+
+        iluminacionTotal = ambiental + difusa + especular;
+    }
+
+    gl_FragColor   = colorDefinitivo * iluminacionTotal;
+    gl_FragColor.a = material.alpha * colorDefinitivo.a;
+}

@@ -1,0 +1,23 @@
+#version 330
+
+uniform mat4 M;   // Matriz modelo (espacio mundo)
+uniform mat4 MVP; // Matriz modelo-vista-proyeccion
+
+attribute vec4 vPos;           // Posicion del vertice
+attribute vec4 vColor;         // Color del vertice
+attribute vec4 vNormal;        // Normal del vertice
+attribute vec4 vTextureCoords; // Coordenadas de textura
+
+out vec4 fColor;
+out vec4 fPos;          // Posicion en espacio mundo
+out vec4 fNormal;       // Normal en espacio mundo
+out vec4 fTextureCoords;
+
+void main() {
+    gl_Position    = MVP * vPos;
+    fColor         = vColor;
+    fPos           = M * vPos;
+    fNormal        = inverse(transpose(M)) * vNormal;
+    fNormal        = vec4(normalize(fNormal.xyz), 0);
+    fTextureCoords = vTextureCoords;
+}

@@ -1,0 +1,23 @@
+# Build output
+x64/
+Debug/
+Release/
+*.exe
+*.pdb
+*.obj
+*.ilk
+*.log
+*.tlog
+*.enc
+*.recipe
+*.idb
+
+# Visual Studio user settings
+*.vcxproj.user
+.vs/
+
+# Submission zips
+*.zip
+
+# External libraries (vendored, not our code)
+ProgGrafica_2024_plantilla/externalLibs/
